@@ -1,0 +1,343 @@
+'use client'
+
+import { ReactNode, useCallback, useEffect, useId, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { useFormManager } from '@/externals/utils/client';
+import fe, { api } from '@/externals/utils/fe';
+import { ArrowsOutSimpleIcon, FileArrowUpIcon, ImageIcon, SelectionSlashIcon, TrashIcon } from "@phosphor-icons/react"
+import { typeInputProps } from "../_types/input";
+import ReactCrop, { Crop } from "react-image-crop";
+import 'react-image-crop/dist/ReactCrop.css'
+
+export default function InputImage({
+  fm,
+  noLabel,
+  isCleanUp,
+  validation,
+  aspectRatio,
+  childrenOnEmpty,
+  autoCrop,
+
+  children,
+  className,
+  onChange,
+  required,
+  accept,
+  label,
+  value,
+  name,
+  id,
+
+  ...props
+}: Omit<typeInputProps, "defaultValue" | "placeholder" | "onSubmit"> & {
+  aspectRatio?: number;
+  autoCrop?: boolean;
+  childrenOnEmpty?: ReactNode
+}) {
+  const refInput = useRef<HTMLInputElement>(null);
+  const refHidenInput = useRef<HTMLInputElement>(null);
+  const refDropZone = useRef<HTMLDivElement>(null);
+  const refCanvasCrop = useRef<HTMLImageElement>(null);
+  const [Crop, setCrop] = useState<Crop>();
+  const [TmpImage, setTmpImage] = useState<File | undefined>(undefined);
+  const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
+  if (!fm) fm = useFormManager();
+  if (!name) name = useId();
+  const currentValue = fm.getValue(name);
+  const fileName = TmpImage?.name || (typeof currentValue === 'string' ? currentValue.split('/').pop() : currentValue?.name);
+
+
+
+  /**
+   * Function handler
+   */
+  const onCrop = useCallback((cropToApply?: Crop) => {
+    if (!cropToApply || !refCanvasCrop.current) return;
+    const img = refCanvasCrop.current;
+
+    const val = fm.getValue(name);
+    let resultFileName = `${name}.png`;
+    if (val instanceof File) resultFileName = val.name.replace(/\.[^/.]+$/, '') + '.png';
+    if (val && typeof val == 'string') resultFileName = (val.split("/").pop() as string).replace(/\.[^/.]+$/, '') + '.png';
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Number(cropToApply.width) / 100 * Number(img.width);
+    canvas.height = Number(cropToApply.height) / 100 * Number(img.height);
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(
+        img,
+        (Number(cropToApply.x) / 100) * img.naturalWidth,
+        (Number(cropToApply.y) / 100) * img.naturalHeight,
+        (Number(cropToApply.width) / 100) * img.naturalWidth,
+        (Number(cropToApply.height) / 100) * img.naturalHeight,
+        0,
+        0,
+        (Number(cropToApply.width) / 100) * img.width,
+        (Number(cropToApply.height) / 100) * img.height,
+      );
+
+      const base64Image = canvas.toDataURL("image/png");
+      const newValue = fe.blobToFile(base64Image, resultFileName);
+      if (newValue && newValue != val) fm.setValue(name, newValue);
+    }
+  }, [fm, name]);
+
+
+
+  /**
+   * Use effect
+   */
+  useEffect(() => {
+    const prevName = name;
+    if (validation) fm.validations.current[name] = validation;
+    return () => { delete fm.validations.current[prevName] }
+  }, [validation, name]);
+
+  useEffect(() => {
+    let newValue = value;
+    let variableEffect = 'value';
+    if (value == undefined) {
+      newValue = currentValue;
+      variableEffect = 'fm';
+    }
+    if (!newValue || newValue instanceof File) {
+      if (refInput.current && refInput.current?.files?.[0]?.name != newValue?.name) {
+        if (newValue instanceof File) {
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(newValue);
+          refInput.current.files = dataTransfer.files;
+        } else (Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set)?.call?.(refInput.current, null);
+        if (variableEffect == 'value') refInput.current.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (TmpImage?.name != newValue?.name) setTmpImage(newValue);
+    } else if (typeof newValue == 'string') {
+      api({ url: newValue }).then(async (res) => {
+        if (res.status == 200) {
+          const blob = await res.blob();
+          setTmpImage(new File([blob], newValue.split("/").pop() as string, { type: blob.type }));
+        }
+      })
+    }
+  }, [value, currentValue]);
+
+  useEffect(() => () => {
+    if (isCleanUp) {
+      fm.removeValue(name);
+      delete fm.validations.current[name];
+    }
+  }, []);
+
+  useEffect(() => {
+    setCrop(undefined);
+  }, [TmpImage]);
+
+  useEffect(() => {
+    if (isPreviewOpen) {
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setIsPreviewOpen(false);
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = '';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }
+  }, [isPreviewOpen]);
+
+
+
+  /**
+   * Render JSX
+   */
+  return (
+    <>
+      <input
+        ref={refInput}
+        type="file"
+        id={id ?? name}
+        name={name}
+        style={{ display: "none" }}
+        accept={accept ?? 'image/*'}
+        required={required}
+        {...props}
+      />
+      {currentValue ? (
+        <div className="border rounded-xl overflow-hidden">
+          <div className="flex items-center p-2 @container/input-control">
+            <div
+              className="text-sm hidden @min-[24rem]/input-control:block max-w-[12rem] truncate"
+              title={fileName}
+            >
+              {fileName}
+            </div>
+            <div className="flex ml-auto">
+              {Boolean(!autoCrop && Crop) && (
+                <div
+                  className="btn-flat rounded-md h-[1.5rem] px-1.5 hover:bg-slate-100 flex items-center gap-1"
+                  onClick={() => {
+                    setCrop(undefined);
+                    if (TmpImage) fm.setValue(name, TmpImage);
+                  }}
+                >
+                  <SelectionSlashIcon weight='bold' className='text-xs' />
+                  <div className="text-2xs font-medium">Cancel</div>
+                </div>
+              )}
+              {(currentValue instanceof File || TmpImage instanceof File || typeof currentValue === 'string') && (
+                <div
+                  className="btn-flat rounded-md h-[1.5rem] px-1.5 hover:bg-slate-100 flex items-center gap-1"
+                  onClick={() => setIsPreviewOpen(true)}
+                >
+                  <ArrowsOutSimpleIcon weight='bold' className='text-xs' />
+                  <div className="text-2xs font-medium">Preview</div>
+                </div>
+              )}
+              <div
+                className="btn-flat rounded-md h-[1.5rem] px-1.5 text-danger hover:bg-slate-100 flex items-center gap-1"
+                onClick={() => {
+                  fm.setValue(name, undefined);
+                  setTmpImage(undefined);
+                  setCrop(undefined);
+                }}
+              >
+                <TrashIcon weight='bold' className='text-xs' />
+                <div className="text-2xs font-medium">Hapus</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            {TmpImage instanceof File ? (
+              <ReactCrop
+                crop={Crop}
+                onComplete={(_, percentCrop) => onCrop(percentCrop)}
+                // onChange={(pxCrop, percentCrop) => setCrop((prev) => {
+                //   if (!(pxCrop.height * pxCrop.width) && ((prev?.height || 0) * (prev?.width || 0))) return prev;
+                //   return percentCrop
+                // })}
+                onChange={(_, percentCrop) => setCrop(percentCrop)}
+                keepSelection
+                minHeight={20}
+                minWidth={20}
+                aspect={aspectRatio}
+              >
+                <img
+                  ref={refCanvasCrop}
+                  alt="Foto yang diunggah"
+                  src={URL.createObjectURL(TmpImage)}
+                  onLoad={(e) => {
+                    if (autoCrop && !Crop) {
+                      const { naturalWidth, naturalHeight } = e.currentTarget;
+                      let newCrop: Crop;
+                      if (!aspectRatio) {
+                        newCrop = { unit: "%", x: 0, y: 0, width: 100, height: 100 };
+                      } else {
+                        const imageAspect = naturalWidth / naturalHeight;
+                        let width = 100;
+                        let height = 100;
+                        if (imageAspect > aspectRatio) {
+                          width = 100 * (aspectRatio / imageAspect);
+                        } else {
+                          height = 100 * (imageAspect / aspectRatio);
+                        }
+                        const x = (100 - width) / 2;
+                        const y = (100 - height) / 2;
+                        newCrop = { unit: "%", x, y, width, height };
+                      }
+                      setCrop(newCrop);
+                      setTimeout(() => onCrop(newCrop), 100);
+                    }
+                  }}
+                />
+              </ReactCrop>
+            ) : (
+              <div className="flex items-center justify-center aspect-video bg-gray-200">
+                <ImageIcon className="text-6xl text-gray-400" />
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div
+          onDrop={(e) => {
+            e.preventDefault();
+            if (refInput.current) {
+              refInput.current.files = e.dataTransfer.files;
+              refInput.current.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (refDropZone.current) refDropZone.current.style.position = 'absolute';
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            if (refDropZone.current && refDropZone.current == e.target) refDropZone.current.style.removeProperty('position');
+          }}
+        >
+          <div className="rounded-2xl border border-dashed border-primary text-center relative overflow-hidden">
+            <div ref={refDropZone} className="inset-0 bg-primary/10"></div>
+            {childrenOnEmpty ?? (<>
+              <FileArrowUpIcon className='m-auto text-7xl text-gray-500 mt-[2rem]' />
+              <div className='mt-2 font-semibold'>Seret & lepas gambar disini</div>
+              <div className='text-sm mt- mb-1 text-gray-600'>atau</div>
+              <div
+                className='btn tracking-widest rounded-lg font-normal mb-[1.5rem]'
+                onClick={() => refHidenInput.current?.click()}
+              >Pilih Gambar</div>
+            </>)}
+          </div>
+
+          <input
+            ref={refHidenInput}
+            type="file"
+            onChange={(e) => {
+              const blobFile = e.target.files?.[0];
+              const invalids: string[] = [];
+              if (!blobFile && required) invalids.push("Field tidak boleh kosong!");
+              if (accept && blobFile) {
+                const rule = accept.replaceAll(" ", "").replaceAll(",", "|").replaceAll("/*", "[/*]")
+                const extName = blobFile.name.split(".").pop() ?? ""
+                if (!(new RegExp(rule).test(blobFile.type) || new RegExp(rule).test(`.${extName}`))) {
+                  invalids.push(`File harus bertipe ${accept}`)
+                }
+              }
+              setTmpImage(blobFile);
+              fm.setValue(name, blobFile);
+              if (JSON.stringify(invalids) != JSON.stringify(fm.invalids[name])) fm.setInvalids((prev) => ({ ...prev, [name]: invalids }));
+              if (onChange) onChange(e);
+            }}
+            style={{ display: "none" }}
+            accept={accept ?? 'image/*'}
+            required={required}
+          />
+        </div>
+      )}
+      {Boolean(fm?.invalids?.[name]?.[0]) && (<div className="invalid-message">{fm.invalids?.[name]?.[0]}</div>)}
+      {isPreviewOpen && typeof window !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-9999 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none"
+          onClick={() => setIsPreviewOpen(false)}
+        >
+          <img
+            src={
+              currentValue instanceof File
+                ? URL.createObjectURL(currentValue)
+                : TmpImage
+                  ? URL.createObjectURL(TmpImage)
+                  : typeof currentValue === 'string'
+                    ? currentValue
+                    : ''
+            }
+            alt="Preview Fullscreen"
+            className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl transition-transform duration-200"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>,
+        document.body
+      )}
+    </>
+  )
+}

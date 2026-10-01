@@ -1,0 +1,64 @@
+@layer components {
+
+  .px-section,
+  section {
+    @apply px-[var(--px-mobile)] sm:px-[var(--px-desktop)];
+  }
+
+  .native-link {
+    @apply underline text-sky-500 hover:text-sky-600 cursor-pointer;
+  }
+
+  /**
+  *
+  *
+  *
+  * SCROLL BAR 
+  */
+  .scrollbar-mini::-webkit-scrollbar {
+    @apply w-[7px];
+  }
+
+  .scrollbar-mini::-webkit-scrollbar-thumb {
+    @apply bg-gray-200/50 hover:bg-gray-200 rounded-full;
+  }
+
+  /**
+  *
+  *
+  *
+  * BACKGROUND IMAGE 
+  */
+  .bg-image,
+  .bg-profile {
+    background-position: center 0;
+    @apply bg-no-repeat bg-cover shrink-0;
+  }
+
+  .bg-profile {
+    @apply rounded-[50%] aspect-square block h-[1.75rem] text-center;
+    background-image: url('/public/default-avatar.jpg');
+  }
+
+  /**
+  *
+  *
+  *
+  * MARK
+  */
+  .mark {
+    @apply w-[18px] aspect-square rounded-full flex items-center justify-center;
+    @apply text-[10px] text-white font-semibold truncate;
+    @apply bg-primary;
+  }
+
+  /**
+  *
+  *
+  *
+  * BADGE
+  */
+  .badge {
+    @apply inline-block rounded-full px-2 py-1 text-xs font-semibold;
+  }
+}

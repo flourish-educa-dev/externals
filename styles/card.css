@@ -1,0 +1,31 @@
+@layer components {
+
+    /**
+ *
+ *
+ *
+ * CARD
+ */
+    .card {
+        @apply w-full sm:rounded-xl;
+    }
+
+    .card-header {
+        @apply flex justify-between items-center py-4;
+    }
+
+    .card-title {
+        @apply font-medium text-xl font-roboto grow capitalize;
+    }
+
+    .px-card-body,
+    .card-header,
+    .card-body,
+    .card-footer {
+        @apply max-sm:px-4;
+    }
+
+    .card-footer {
+        @apply flex items-center py-4;
+    }
+}

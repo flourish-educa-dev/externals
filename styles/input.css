@@ -1,0 +1,172 @@
+@layer components {
+
+  /**
+ *
+ *
+ *
+ * DEFAULT
+ */
+  textarea,
+  input {
+    @apply block;
+  }
+
+
+
+  /**
+ *
+ *
+ *
+ * INPUT FORM 
+ */
+  .input-form {
+    @apply bg-white w-full h-(--h) rounded-lg border border-slate-400 sm:border-slate-200 px-3;
+  }
+
+  .input-form:read-only:enabled {
+    @apply border-none px-0 pt-1;
+  }
+
+  textarea.input-form {
+    @apply h-[5rem] py-2;
+  }
+
+  .label-input-form {
+    @apply capitalize font-bold tracking-wide text-2xs w-max block cursor-pointer bg-white;
+    @apply mx-2 px-1 translate-y-2 rounded;
+    @apply [&:has(+*[readonly]:enabled)]:mx-0 [&:has(+*[readonly]:enabled)]:px-0;
+  }
+
+
+
+  /**
+ *
+ *
+ *
+ * INPUT CHECKBOX 
+ */
+  .input-radio,
+  .input-checkbox,
+  .input-checkbox-transparent {
+    @apply inline-flex items-center font-semibold capitalize;
+  }
+
+  .input-radio,
+  .input-checkbox {
+    @apply gap-1;
+  }
+
+  .input-checkbox-transparent {
+    @apply gap-2;
+  }
+
+  .input-checkbox input,
+  .input-checkbox-transparent input {
+    @apply appearance-none relative h-[1.2rem] aspect-square border rounded;
+  }
+
+  .input-checkbox input:checked {
+    @apply bg-primary;
+  }
+
+  .input-checkbox input:checked::after {
+    content: "";
+    @apply absolute left-[.3rem] bottom-[.25rem] h-[.75rem] w-[.5rem] border-white;
+    border-bottom-width: 3px;
+    border-right-width: 3px;
+    transform: rotate(45deg);
+  }
+
+  .input-checkbox-transparent input:checked {
+    @apply border-primary;
+  }
+
+  .input-checkbox-transparent input:checked::after {
+    @apply border-primary absolute left-[.5rem] bottom-[.25rem] h-[1.2rem] w-[.55rem];
+    content: "";
+    border-bottom-width: 3px;
+    border-right-width: 3px;
+    transform: rotate(45deg);
+  }
+
+  .input-radio input {
+    @apply appearance-none relative h-[1rem] aspect-square rounded-full border-2;
+  }
+
+  .input-radio input:checked {
+    @apply border-4 border-primary;
+  }
+
+
+
+  /**
+ *
+ *
+ *
+ * DEFAULT INPUT 
+ */
+  select:focus,
+  textarea:focus,
+  input:focus {
+    @apply outline-none;
+  }
+
+  .input-form-focus {
+    @apply !border-primary;
+  }
+
+  select:focus,
+  textarea:focus,
+  input:focus {
+    @apply border-primary;
+  }
+
+  .input-form-disabled,
+  textarea:disabled,
+  input:disabled {
+    @apply cursor-default;
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+
+  textarea:read-only,
+  input:read-only {
+    @apply cursor-default;
+  }
+
+
+
+  /**
+ *
+ *
+ *
+ * INVALID INPUT 
+ */
+  .invalid-border,
+  .input-group-invalid .input-form,
+  .input-group-invalid .input-form:not(:disabled):focus {
+    @apply border-red-500;
+  }
+
+  .invalid-message,
+  .input-group-invalid,
+  .input-group-invalid .label-input-form {
+    @apply text-red-500;
+  }
+
+  .invalid-message {
+    @apply text-xs mt-2;
+  }
+
+
+
+  /**
+ *
+ *
+ *
+ * ADDDITIONAL STYLE
+ */
+  .hide-icon::-webkit-calendar-picker-indicator {
+    display: none;
+    -webkit-appearance: none;
+  }
+}

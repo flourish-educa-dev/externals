@@ -1,0 +1,99 @@
+@layer components {
+
+  /**
+ *
+ *
+ *
+ * BUTTON 
+ */
+  /* px-2 h-8 text-xs font-medium border-black/10 rounded-md shadow-sm */
+  .btn-flat,
+  .btn-outline,
+  .btn {
+    @apply inline-flex items-center justify-center cursor-pointer gap-1 px-3;
+    @apply rounded-lg capitalize whitespace-nowrap tracking-wide;
+    @apply h-(--h) text-xs;
+    /* @apply font-semibold; */
+  }
+
+  .btn-outline,
+  .btn {
+    @apply border;
+  }
+
+  .btn {
+    @apply shadow-sm bg-primary text-contras-primary;
+  }
+
+  .btn-outline {
+    @apply font-medium border-primary text-primary;
+  }
+
+  .btn-disabled,
+  .btn:disabled,
+  button:disabled {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-color: transparent;
+    cursor: not-allowed;
+    background-image: none !important;
+    box-shadow: none;
+  }
+
+  .btn-lg {
+    @apply rounded-lg h-[2.75rem];
+  }
+
+
+
+  /**
+ *
+ *
+ *
+ * BTN LOADING 
+ */
+  .btn-loading {
+    @apply relative overflow-hidden;
+  }
+
+  .btn-loading::before {
+    content: "";
+    @apply absolute inset-[0] bg-black/20;
+  }
+
+  .btn-loading::after {
+    content: "";
+    @apply absolute w-[16px] aspect-square border rounded-full shadow-md;
+    border-width: 3px;
+    border-color: #fff #fff #fff transparent;
+    animation: rotate-360 1.2s linear infinite;
+  }
+
+  @keyframes rotate-360 {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (width < 40rem) {
+    .btn-auto-floating {
+      @apply h-[3rem] aspect-square rounded-full p-0 fixed z-5 right-6 bottom-[5rem] shadow-lg border-transparent shadow-gray-400;
+      @apply [&>*:not(svg)]:hidden;
+    }
+  }
+
+  .btn-force-floating {
+    @apply fixed z-20 right-6 bottom-[5rem] sm:bottom-8 sm:right-8 shadow-lg border-transparent shadow-gray-400 hover:scale-105 transition-all;
+    @apply sm:h-10 sm:px-4 sm:rounded-xl sm:text-xs sm:font-semibold;
+  }
+
+  @media (width < 40rem) {
+    .btn-force-floating {
+      @apply h-[3rem] aspect-square rounded-full p-0;
+      @apply [&>*:not(svg)]:hidden;
+    }
+  }
+}

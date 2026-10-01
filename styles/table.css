@@ -1,0 +1,168 @@
+@layer components {
+
+  /**
+  *
+  *
+  *
+  * TABLE 
+  */
+  .table {
+    @apply w-full;
+  }
+
+  .table>thead>tr>th {
+    @apply capitalize text-left text-sm py-1.5;
+  }
+
+  .table-sorting-enabled {
+    @apply relative cursor-pointer pr-10;
+  }
+
+  .table-sorting-enabled::before,
+  .table-sorting-enabled::after {
+    @apply absolute block opacity-40 bottom-1;
+  }
+
+  .table-sorting-enabled::before {
+    @apply right-2 text-sm;
+    /* content: "\1F827"; */
+    content: "\2193";
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  }
+
+  .table-sorting-enabled::after {
+    @apply right-4 text-sm;
+    content: "\2191";
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  }
+
+  .table-sorting-asc::before,
+  .table-sorting-desc::after {
+    @apply opacity-100;
+  }
+
+  /**
+  *
+  *
+  *
+  * ROW SELECTOR 
+  */
+  /* .table .row-selector {
+    @apply pr-0 w-0;
+  } */
+
+  /* .table .row-selector>input {
+    @apply opacity-0 cursor-pointer;
+  }
+
+  .table .row-selector>input:checked,
+  .table tr:hover .row-selector>input {
+    @apply opacity-100;
+  } */
+
+  /**
+  *
+  *
+  *
+  * TABLE STRIPED 
+  */
+
+  .table-striped>*>tr {
+    @apply border-b border-gray-200/60 bg-white;
+  }
+
+  .table-striped tbody tr:not(.empty-row):hover {
+    @apply bg-slate-50;
+  }
+
+  .table-striped>thead>tr>th,
+  .table-striped>tbody>tr>td {
+    @apply whitespace-nowrap px-4;
+  }
+
+  .table-striped>thead>tr>th:first-child,
+  .table-striped>tbody>tr>td:first-child {
+    @apply pl-6;
+  }
+
+  .table-striped>thead>tr>th:last-child,
+  .table-striped>tbody>tr>td:last-child {
+    @apply pr-6;
+  }
+
+  .table-striped>thead>tr>th.table-sorting-enabled {
+    @apply hover:bg-black/5;
+  }
+
+  .table-striped>tbody>tr>td {
+    @apply py-2 sm:py-3 truncate max-w-20 [&>span]:cursor-text;
+  }
+
+  /* .table-striped th:first-of-type,
+  .table-striped td:first-of-type {
+    @apply pl-[calc(var(--px-mobile)+0.5rem)] lg:pl-[calc(var(--px-desktop)+0.5rem)];
+  }
+
+  .table-striped th:last-of-type,
+  .table-striped td:last-of-type {
+    @apply pr-[calc(var(--px-mobile)+0.5rem)] lg:pr-[calc(var(--px-desktop)+0.5rem)];
+  } */
+
+  /**
+  *
+  *
+  *
+  * TABLE GRIDED
+  */
+  .table-grided>tbody {
+    @apply grid gap-4 grid-cols-12;
+  }
+
+  .table-grided>tbody>tr {
+    @apply block min-w-0 w-full;
+  }
+
+  .table-grided>tbody>tr>td {
+    @apply block min-w-0 w-full;
+  }
+
+
+  /**
+  *
+  *
+  *
+  * TABLE CARDED 
+  */
+  .table-carded {
+    border-spacing: 0 12px;
+    border-collapse: separate;
+    text-indent: 0;
+  }
+
+  .table-carded>tbody>tr:not(.empty-row) {
+    @apply relative z-1 shadow rounded-xl overflow-hidden;
+    transition: box-shadow 200ms ease-in-out;
+  }
+
+  .table-carded>tbody>tr:not(.empty-row):hover {
+    @apply shadow-md;
+  }
+
+  .table-carded>tbody>tr:not(.empty-row)::after {
+    content: "";
+    @apply absolute z-[-1] inset-0 rounded-xl border border-gray-200 bg-white;
+  }
+
+  .table-carded>thead>tr>th,
+  .table-carded>tbody>tr>td {
+    @apply whitespace-nowrap px-4;
+  }
+
+  .table-carded>thead>tr>th {
+    @apply border-b hover:bg-slate-100 rounded-t-md;
+  }
+
+  .table-carded>tbody>tr>td {
+    @apply py-4 min-h-[60px];
+  }
+}
