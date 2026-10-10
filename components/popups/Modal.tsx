@@ -79,8 +79,8 @@ export default function Modal({
   if (typeof window === 'undefined') return null;
   return createPortal(
     <div
-      className={cn('fixed inset-0 z-20 bg-black/50 overflow-auto sm:px-2', show ? 'sm:flex' : 'hidden!')}
-      style={{ scrollbarWidth: "none", scrollSnapType: "both mandatory" }}
+      className={cn('fixed inset-0 z-20 bg-black/50 overflow-auto sm:px-2 max-sm:[scrollbar-width:none]', show ? 'sm:flex' : 'hidden!')}
+      style={{ scrollSnapType: "both mandatory" }}
       onClick={(e) => { if (!ignoreClickOutside && e.target == e.currentTarget) onHide(); }}
       onScroll={(event) => { if (window.innerWidth < 640 && (event.target as HTMLDivElement).scrollTop == 0) onHide(); }}
     >
