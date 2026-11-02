@@ -10,6 +10,7 @@ export interface BulkActionProps {
   setDataTable: Dispatch<SetStateAction<typeDataTable>>;
   actions: typeBulkActionTable[];
   classNameActionBulk?: string;
+  noCancel?: boolean;
 }
 
 export default function BulkAction({
@@ -17,6 +18,7 @@ export default function BulkAction({
   setDataTable,
   actions,
   classNameActionBulk,
+  noCancel,
 }: BulkActionProps) {
   return (
     <div className={cn(
@@ -43,12 +45,14 @@ export default function BulkAction({
             >{act.icon}<div>{act.label}</div></Tag>
           );
         })}
-        <div className='ml-auto'>
-          <div
-            className='text-red-500 tracking-wider font-semibold cursor-pointer hover:text-red-500/90'
-            onClick={() => setDataTable((prev) => ({ ...prev, rowSelecteds: [] }))}
-          >Batal</div>
-        </div>
+        {!noCancel && (
+          <div className='ml-auto'>
+            <div
+              className='text-red-500 tracking-wider font-semibold cursor-pointer hover:text-red-500/90'
+              onClick={() => setDataTable((prev) => ({ ...prev, rowSelecteds: [] }))}
+            >Batal</div>
+          </div>
+        )}
       </>)}
     </div>
   );
