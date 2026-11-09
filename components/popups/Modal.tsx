@@ -113,7 +113,7 @@ export default function Modal({
           )}
         </div>
         <div className={cn(
-          "max-sm:overflow-auto",
+          "x-content max-sm:overflow-auto",
           { "bg-white m-4 rounded-lg": variant != 'plain' },
           { "max-sm:h-[calc(100vh-7rem)]": !forceModal }
         )}>{children}</div>
