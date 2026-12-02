@@ -145,7 +145,7 @@
   }
 
   .table-carded>tbody>tr:not(.empty-row):hover {
-    @apply shadow-md;
+    @apply shadow-xs;
   }
 
   .table-carded>tbody>tr:not(.empty-row)::after {

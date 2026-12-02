@@ -36,13 +36,13 @@ export default function TabNav({ navigations, rightElement, className, variant =
             'rounded-lg p-[.2rem] bg-gray-200': variant === 'pill'
           }
         )}>
-          {navigations.map(({ label, isActive, href, onClick, className: cnNav,replace }, indexNav) => {
+          {navigations.map(({ label, isActive, href, onClick, className: cnNav, replace }, indexNav) => {
             const Tag = href ? Link : 'div';
             return (
               <Tag
                 key={indexNav}
-                href={(href ? isActive ? '' : href : undefined) as any}
-                replace={replace}
+                href={(href ? (isActive ? '' : href) : undefined) as any}
+                replace={href? replace : undefined}
                 className={cn(
                   'cursor-pointer py-3 px-4 min-w-[5rem] capitalize hover:text-primary text-sm',
                   {

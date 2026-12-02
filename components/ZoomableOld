@@ -1,0 +1,437 @@
+'use client'
+
+import {
+  forwardRef,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
+import {
+  ArrowCounterClockwiseIcon,
+  ArrowsOutSimpleIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+} from '@phosphor-icons/react'
+import Button from './Button'
+import { cn } from '../utils/fe'
+
+export interface ZoomableRef {
+  zoomIn: () => void
+  zoomOut: () => void
+  fitWidth: () => void
+  resetZoom: () => void
+  setZoom: (nextZoom: number) => void
+  getZoom: () => number
+}
+
+export interface typeZoomableProps {
+  children: ReactNode
+  /** Unscaled width of the inner content in px. Auto-measured if omitted. */
+  contentWidth?: number
+  /** Unscaled height of the inner content in px. Auto-measured if omitted. */
+  contentHeight?: number
+  minZoom?: number
+  maxZoom?: number
+  step?: number
+  /** Initial zoom level: numeric scale (e.g. 1) or 'fit' to fit container width. */
+  initialZoom?: number | 'fit'
+  /** Changing this key recalculates and applies the initial zoom. */
+  resetKey?: string | number
+  /** Show built-in floating zoom toolbar. Default: true. */
+  showControls?: boolean
+  /** Allow mouse click-and-drag panning inside the scroll viewport. Default: true. */
+  enableDragPan?: boolean
+  /** Viewport inner padding in px. Default: 16. */
+  padding?: number
+  onZoomChange?: (zoom: number) => void
+  className?: string
+  viewportClassName?: string
+}
+
+const Zoomable = forwardRef<ZoomableRef, typeZoomableProps>(function Zoomable(
+  {
+    children,
+    contentWidth,
+    contentHeight,
+    minZoom = 0.25,
+    maxZoom = 3,
+    step = 0.2,
+    initialZoom = 'fit',
+    resetKey,
+    showControls = true,
+    enableDragPan = true,
+    padding = 16,
+    onZoomChange,
+    className,
+    viewportClassName,
+  },
+  ref
+) {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  const [measuredSize, setMeasuredSize] = useState<{ width: number; height: number }>({
+    width: contentWidth || 0,
+    height: contentHeight || 0,
+  })
+  const [zoom, setZoomState] = useState<number>(
+    typeof initialZoom === 'number' ? initialZoom : 1
+  )
+  const [isDragging, setIsDragging] = useState<boolean>(false)
+
+  const zoomRef = useRef<number>(zoom)
+  zoomRef.current = zoom
+
+  const dragStateRef = useRef<{
+    active: boolean
+    startX: number
+    startY: number
+    scrollLeft: number
+    scrollTop: number
+  }>({ active: false, startX: 0, startY: 0, scrollLeft: 0, scrollTop: 0 })
+
+  const pinchStateRef = useRef<{
+    dist: number
+    zoom: number
+    midX: number
+    midY: number
+  } | null>(null)
+
+  const resolvedWidth = contentWidth ?? measuredSize.width
+  const resolvedHeight = contentHeight ?? measuredSize.height
+
+  const clampZoom = useCallback(
+    (val: number) => Math.min(maxZoom, Math.max(minZoom, Number(val.toFixed(3)))),
+    [minZoom, maxZoom]
+  )
+
+  const applyZoom = useCallback(
+    (nextZoomRaw: number, focalX?: number, focalY?: number) => {
+      const viewport = viewportRef.current
+      const prevZoom = zoomRef.current
+      const nextZoom = clampZoom(nextZoomRaw)
+
+      if (nextZoom === prevZoom) return
+
+      if (viewport) {
+        const fx = focalX ?? viewport.clientWidth / 2
+        const fy = focalY ?? viewport.clientHeight / 2
+        const contentX = (viewport.scrollLeft + fx - padding) / prevZoom
+        const contentY = (viewport.scrollTop + fy - padding) / prevZoom
+
+        zoomRef.current = nextZoom
+        setZoomState(nextZoom)
+        onZoomChange?.(nextZoom)
+
+        requestAnimationFrame(() => {
+          if (!viewportRef.current) return
+          viewportRef.current.scrollLeft = Math.max(0, contentX * nextZoom - fx + padding)
+          viewportRef.current.scrollTop = Math.max(0, contentY * nextZoom - fy + padding)
+        })
+      } else {
+        zoomRef.current = nextZoom
+        setZoomState(nextZoom)
+        onZoomChange?.(nextZoom)
+      }
+    },
+    [clampZoom, onZoomChange, padding]
+  )
+
+  const computeFitZoom = useCallback(() => {
+    const viewport = viewportRef.current
+    const targetWidth = contentWidth ?? contentRef.current?.scrollWidth ?? measuredSize.width
+    if (!viewport || !targetWidth) return 1
+    const availableWidth = Math.max(100, viewport.clientWidth - padding * 2)
+    return clampZoom(Math.min(1, availableWidth / targetWidth))
+  }, [clampZoom, contentWidth, measuredSize.width, padding])
+
+  const fitWidth = useCallback(() => {
+    const fit = computeFitZoom()
+    zoomRef.current = fit
+    setZoomState(fit)
+    onZoomChange?.(fit)
+    requestAnimationFrame(() => {
+      if (viewportRef.current) {
+        viewportRef.current.scrollTo({ left: 0, top: 0 })
+      }
+    })
+  }, [computeFitZoom, onZoomChange])
+
+  const resetZoom = useCallback(() => {
+    const target = clampZoom(1)
+    zoomRef.current = target
+    setZoomState(target)
+    onZoomChange?.(target)
+    requestAnimationFrame(() => {
+      if (viewportRef.current) {
+        viewportRef.current.scrollTo({ left: 0, top: 0 })
+      }
+    })
+  }, [clampZoom, onZoomChange])
+
+  const zoomIn = useCallback(() => {
+    applyZoom(zoomRef.current + step)
+  }, [applyZoom, step])
+
+  const zoomOut = useCallback(() => {
+    applyZoom(zoomRef.current - step)
+  }, [applyZoom, step])
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      zoomIn,
+      zoomOut,
+      fitWidth,
+      resetZoom,
+      setZoom: (nextZoom: number) => applyZoom(nextZoom),
+      getZoom: () => zoomRef.current,
+    }),
+    [applyZoom, fitWidth, resetZoom, zoomIn, zoomOut]
+  )
+
+  // Measure unscaled content dimensions automatically if not explicitly provided
+  useEffect(() => {
+    if (contentWidth !== undefined && contentHeight !== undefined) return
+    const el = contentRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+
+    const updateSize = () => {
+      setMeasuredSize({
+        width: el.scrollWidth || el.offsetWidth || 0,
+        height: el.scrollHeight || el.offsetHeight || 0,
+      })
+    }
+
+    updateSize()
+    const observer = new ResizeObserver(updateSize)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [contentWidth, contentHeight, resetKey])
+
+  // Apply initial zoom on mount or when resetKey / contentWidth changes
+  useEffect(() => {
+    const next = initialZoom === 'fit' ? computeFitZoom() : clampZoom(initialZoom)
+    zoomRef.current = next
+    setZoomState(next)
+    onZoomChange?.(next)
+    if (viewportRef.current) {
+      viewportRef.current.scrollTo({ left: 0, top: 0 })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetKey, contentWidth, initialZoom])
+
+  // Native wheel (Ctrl/Cmd + Scroll & touchpad pinch) + 2-finger touch pinch
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+
+    const getTouchInfo = (touches: TouchList) => {
+      const dx = touches[0].clientX - touches[1].clientX
+      const dy = touches[0].clientY - touches[1].clientY
+      const rect = viewport.getBoundingClientRect()
+      return {
+        dist: Math.hypot(dx, dy),
+        midX: (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
+        midY: (touches[0].clientY + touches[1].clientY) / 2 - rect.top,
+      }
+    }
+
+    const handleWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      const rect = viewport.getBoundingClientRect()
+      const focalX = e.clientX - rect.left
+      const focalY = e.clientY - rect.top
+      const factor = Math.exp(-e.deltaY * 0.004)
+      applyZoom(zoomRef.current * factor, focalX, focalY)
+    }
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        const info = getTouchInfo(e.touches)
+        pinchStateRef.current = {
+          dist: info.dist,
+          zoom: zoomRef.current,
+          midX: info.midX,
+          midY: info.midY,
+        }
+      }
+    }
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchStateRef.current) {
+        e.preventDefault()
+        const info = getTouchInfo(e.touches)
+        if (pinchStateRef.current.dist > 0) {
+          const ratio = info.dist / pinchStateRef.current.dist
+          applyZoom(pinchStateRef.current.zoom * ratio, info.midX, info.midY)
+        }
+      }
+    }
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchStateRef.current = null
+      }
+    }
+
+    viewport.addEventListener('wheel', handleWheel, { passive: false })
+    viewport.addEventListener('touchstart', handleTouchStart, { passive: true })
+    viewport.addEventListener('touchmove', handleTouchMove, { passive: false })
+    viewport.addEventListener('touchend', handleTouchEnd)
+    viewport.addEventListener('touchcancel', handleTouchEnd)
+
+    return () => {
+      viewport.removeEventListener('wheel', handleWheel)
+      viewport.removeEventListener('touchstart', handleTouchStart)
+      viewport.removeEventListener('touchmove', handleTouchMove)
+      viewport.removeEventListener('touchend', handleTouchEnd)
+      viewport.removeEventListener('touchcancel', handleTouchEnd)
+    }
+  }, [applyZoom])
+
+  // Mouse click-and-drag scroll panning (naturally clamped to scroll bounds)
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!enableDragPan || e.button !== 0 || !viewportRef.current) return
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      scrollLeft: viewportRef.current.scrollLeft,
+      scrollTop: viewportRef.current.scrollTop,
+    }
+    setIsDragging(true)
+  }
+
+  useEffect(() => {
+    if (!isDragging) return
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!dragStateRef.current.active || !viewportRef.current) return
+      const dx = e.clientX - dragStateRef.current.startX
+      const dy = e.clientY - dragStateRef.current.startY
+      viewportRef.current.scrollLeft = dragStateRef.current.scrollLeft - dx
+      viewportRef.current.scrollTop = dragStateRef.current.scrollTop - dy
+    }
+
+    const handleMouseUp = () => {
+      dragStateRef.current.active = false
+      setIsDragging(false)
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseup', handleMouseUp)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [isDragging])
+
+  const zoomPercent = Math.round(zoom * 100)
+
+  return (
+    <div className={cn('relative w-full h-full overflow-hidden', className)}>
+      {/* Native Scroll Viewport (menjaga konten selalu berada di dalam batas scroll) */}
+      <div
+        ref={viewportRef}
+        onMouseDown={handleMouseDown}
+        className={cn(
+          'w-full h-full overflow-auto',
+          enableDragPan && (isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'),
+          viewportClassName
+        )}
+        style={{ padding: `${padding}px` }}
+      >
+        {/* Sizer Box: menyesuaikan dimensi layout scroll sesuai hasil scale */}
+        <div
+          className="mx-auto relative"
+          style={{
+            width: resolvedWidth > 0 ? `${resolvedWidth * zoom}px` : 'max-content',
+            height: resolvedHeight > 0 ? `${resolvedHeight * zoom}px` : undefined,
+          }}
+        >
+          {/* Scaled Content Layer */}
+          <div
+            ref={contentRef}
+            style={{
+              width: contentWidth ? `${contentWidth}px` : 'max-content',
+              height: contentHeight ? `${contentHeight}px` : undefined,
+              transform: `scale(${zoom})`,
+              transformOrigin: 'top left',
+            }}
+          >
+            {children}
+          </div>
+        </div>
+      </div>
+
+      {/* Floating Zoom Controls */}
+      {showControls && (
+        <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-white/95 backdrop-blur-xs border border-slate-200/90 shadow-md">
+          <Button
+            type="button"
+            variant="btn-flat"
+            onClick={zoomOut}
+            disabled={zoom <= minZoom + 0.005}
+            className="h-7 w-7 p-0! rounded-full hover:bg-slate-100 text-slate-700"
+            title="Perkecil (Zoom Out)"
+            aria-label="Perkecil"
+          >
+            <MagnifyingGlassMinusIcon weight="bold" className="text-sm" />
+          </Button>
+
+          <button
+            type="button"
+            onClick={resetZoom}
+            className="btn-flat h-7 px-2 min-w-[3.25rem] text-xs font-mono font-semibold text-slate-700 hover:bg-slate-100 rounded-full"
+            title="Reset ke 100%"
+          >
+            {zoomPercent}%
+          </button>
+
+          <Button
+            type="button"
+            variant="btn-flat"
+            onClick={zoomIn}
+            disabled={zoom >= maxZoom - 0.005}
+            className="h-7 w-7 p-0! rounded-full hover:bg-slate-100 text-slate-700"
+            title="Perbesar (Zoom In)"
+            aria-label="Perbesar"
+          >
+            <MagnifyingGlassPlusIcon weight="bold" className="text-sm" />
+          </Button>
+
+          <div className="h-4 w-px bg-slate-200 mx-0.5" />
+
+          <Button
+            type="button"
+            variant="btn-flat"
+            onClick={fitWidth}
+            className="h-7 px-2 text-2xs font-semibold normal-case text-slate-600 hover:bg-slate-100 rounded-full gap-1"
+            title="Sesuaikan lebar layar"
+          >
+            <ArrowsOutSimpleIcon weight="bold" className="text-xs" />
+            <span className="hidden sm:inline">Fit</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="btn-flat"
+            onClick={resetZoom}
+            className="h-7 w-7 p-0! rounded-full hover:bg-slate-100 text-slate-600"
+            title="Reset zoom 100%"
+            aria-label="Reset zoom"
+          >
+            <ArrowCounterClockwiseIcon weight="bold" className="text-xs" />
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+})
+
+export default Zoomable
