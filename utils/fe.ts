@@ -110,6 +110,10 @@ export function cn(...inputs: ClassValue[]) {
 };
 
 let onErrorFetch: any = undefined;
+try {
+  const extensionExternals = await import(/* turbopackOptional: true */ '@/internals/extensionExternals');
+  if (extensionExternals?.onErrorFetch) onErrorFetch = extensionExternals.onErrorFetch;
+} catch (error) { }
 export async function api({ url, objParams, body, method, headers, staleTime = 0, cacheType, extension, ...props }: typeApiProps) {
   // Setup var
   url = url + (url.includes('?') ? '&' : '?') + (objParams ? fe.objectToQueryUrl(objParams) : '');
@@ -135,13 +139,7 @@ export async function api({ url, objParams, body, method, headers, staleTime = 0
   // Pre return
   const res = await response
   if (res.status == 200 && staleTime > 0) await apiSetCache(cacheName, res.clone(), cacheType, staleTime);
-  if (!onErrorFetch) {
-    try {
-      const extensionExternals = await import('../../internals/extensionExternals');
-      if (extensionExternals?.onErrorFetch) onErrorFetch = extensionExternals.onErrorFetch;
-    } catch (error) { }
-  }
-  if (onErrorFetch) await onErrorFetch(res, { url, objParams, body, method, headers, staleTime, cacheType, extension });
+  await onErrorFetch?.(res, { url, objParams, body, method, headers, staleTime, cacheType, extension });
 
   // Return data
   return response;
