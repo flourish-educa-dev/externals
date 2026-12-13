@@ -168,7 +168,7 @@ export default function InputImage({
     } else if (typeof newValue === 'string') {
       let fetchUrl = newValue;
       if (fetchUrl.startsWith('/api/storage')) {
-        fetchUrl = `/kurikulum${fetchUrl}`;
+        fetchUrl = `/matrix${fetchUrl}`;
       }
       api({ url: fetchUrl }).then(async (res) => {
         if (res.status === 200) {
@@ -393,7 +393,7 @@ export default function InputImage({
         >
           <img
             src={
-              tmpImageUrl || (typeof currentValue === 'string' ? (currentValue.startsWith('/api/storage') ? `/kurikulum${currentValue}` : currentValue) : '')
+              tmpImageUrl || (typeof currentValue === 'string' ? (currentValue.startsWith('/api/storage') ? `/matrix${currentValue}` : currentValue) : '')
             }
             alt="Preview Fullscreen"
             className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl transition-transform duration-200"
