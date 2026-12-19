@@ -171,7 +171,7 @@ const fe = {
     document.body.appendChild(link)
     link.click()
     link.remove()
-    window.URL.revokeObjectURL(urlFile);
+    setTimeout(() => window.URL.revokeObjectURL(urlFile), 1000);
   },
 
 
