@@ -58,14 +58,14 @@ function Child({
    */
   return (
     <>
-      {Boolean(forcedShow) && <div className='sm:h-[3.75rem]' />}
+      {Boolean(forcedShow) && <div className='sm:h-[3.5rem]' />}
       <div className={cn(
         `fixed z-5 bottom-0 sm:bottom-auto sm:top-0 inset-x-0 border-t sm:border-t-0 sm:border-b backdrop-blur-xs bg-white/90 font-roboto`,
         { 'sm:sticky': !forcedShow }, className
       )}>
         <div className={'block sm:grid grid-cols-[1fr_auto_1fr] max-w-9xl mx-auto sm:px-6'}>
           {leftElement ?? <div />}
-          <div className={`sm:pt-2 grid grid-flow-col auto-cols-fr sm:flex sm:gap-6 xl:gap-8 items-center justify-evenly sm:justify-start lg:justify-center overflow-auto`}>
+          <div className={`grid grid-flow-col auto-cols-fr sm:flex sm:gap-6 xl:gap-8 items-center justify-evenly sm:justify-start lg:justify-center`}>
             {menus?.map((menu, indexMenu) => {
               // Init var
               let isActive = false;
@@ -111,15 +111,15 @@ function Child({
                     href={href}
                     className={cn(
                       `flex gap-1 sm:gap-1.5 flex-col sm:flex-row items-center justify-center`,
-                      `tracking-wide h-[3.75rem] border-transparent`,
+                      `tracking-wide h-[3.5rem] border-transparent`,
                       'border-y-[3px] cursor-pointer',
                       isActive ? 'font-semibold sm:border-b-secondary border-t-secondary sm:border-t-transparent' : 'hover:text-primary'
                     )}
                   >
                     {isActive ? (primaryMenu?.iconAtActive ?? primaryMenu?.icon) : primaryMenu?.icon}
                     <div className='text-sm font-roboto flex items-center justify-center gap-1 truncate overflow-visible'>
-                      <div className={'sm:text-sm text-2xs x-nav-label'}>{primaryMenu.label ?? primarySubMenu?.label}</div>
-                      {Boolean(primarySubMenus?.length) && !hideSubMenu && (<CaretDownIcon className='text-sm max-sm:hidden -mr-1.5' weight={isActive ? 'bold' : 'regular'} />)}
+                      <div className={'sm:text-xs text-2xs x-nav-label'}>{primaryMenu.label ?? primarySubMenu?.label}</div>
+                      {Boolean(primarySubMenus?.length) && !hideSubMenu && (<CaretDownIcon className='text-sm sm:text-xs max-sm:hidden -mr-1.5' weight={isActive ? 'bold' : 'regular'} />)}
                     </div>
                   </Link>
                   {Boolean(primarySubMenus?.length) && !hideSubMenu && (
