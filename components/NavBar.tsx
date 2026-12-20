@@ -123,8 +123,8 @@ function Child({
                     </div>
                   </Link>
                   {Boolean(primarySubMenus?.length) && !hideSubMenu && (
-                    <div className='absolute pt-2 hidden menu-dropdown'>
-                      <div className='rounded-lg bg-white border p-1 min-w-[14rem]'>
+                    <div className='absolute -mt-2 hidden menu-dropdown'>
+                      <div className='rounded-lg bg-white border p-1 min-w-[10rem]'>
                         {primarySubMenus?.map((primarySubMenu, indexPrimarySubMenu) => {
                           const isSubActive = activedBy === indexPrimarySubMenu;
                           const subHref = primarySubMenu?.href ?? '#';
@@ -135,7 +135,7 @@ function Child({
                               key={indexPrimarySubMenu}
                               href={finalSubHref}
                               className={cn(
-                                `block py-1 px-2 rounded-md hover:bg-slate-100 `,
+                                `block text-xs p-2 rounded-md hover:bg-slate-100 `,
                                 { 'text-primary font-semibold': primarySubMenu?.checkIsActive?.(pathNames) }
                               )}
                             >{primarySubMenu?.label}</Link>
