@@ -221,9 +221,10 @@ export default function Select({
               <div ref={refMobileStage2} className="h-[calc(50vh-4rem)] snap-start" />
               <div className="bg-white rounded-t-2xl max-w-2xl w-full mx-auto py-1.5 transition-transform duration-200 ease-out h-max scroll-mt-[2rem] snap-start">
                 <div className="w-[3rem] h-1 mx-auto bg-gray-400 rounded-full mb-1" />
-                <div className="flex items-center px-4 pb-2 font-bold text-lg capitalize">
+                {!noLabel && (<div className="flex items-center px-4 pb-2 font-bold text-lg capitalize">
                   {label ?? name}
                 </div>
+                )}
                 <div className='min-h-[50vh]'>
                   <RenderOptionSelect
                     optionFromApi={optionFromApi}
