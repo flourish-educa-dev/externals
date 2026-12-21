@@ -9,7 +9,6 @@ export default function Search({
   delay,
   defaultValue,
   value,
-  autoFocus,
   ...props
 }: Omit<DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, 'onSubmit'> & {
   onSubmit?: (value: string, field?: HTMLInputElement | null) => any;
@@ -86,7 +85,6 @@ export default function Search({
       </div>
       <input
         {...props}
-        autoFocus={autoFocus ?? true}
         ref={refSearch}
         className='flex-1 min-w-0'
         placeholder={placeholder ?? 'Search...'}

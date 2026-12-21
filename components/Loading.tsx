@@ -15,7 +15,7 @@ export default function Loading({ style, className, statusCode, bottomElement, h
 
   return (
     <div className={cn(`h-full flex items-center justify-center text-slate-800 px-4`, className)} style={style}>
-      <div className={'flex flex-col items-center text-center gap-4 max-w-md'}>
+      <div className={'flex flex-col items-center text-center max-w-md'}>
         {isError ? (
           <>
             <div className='text-sm text-slate-700'>
@@ -24,7 +24,7 @@ export default function Loading({ style, className, statusCode, bottomElement, h
               <span>{(fe.errorMessages as any)[statusCode!] ?? 'Server error!'}</span>
             </div>
             {!hideHomeLink && (
-              <Link href="/" className='flex items-center text-xs gap-1.5 underline'>
+              <Link href="/" className='flex items-center text-xs gap-1.5 underline mt-4'>
                 <ArrowLeftIcon weight='bold' className='text-xs' />
                 <span>Kembali ke Home</span>
               </Link>
