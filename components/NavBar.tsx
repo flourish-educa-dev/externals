@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { CaretDownIcon } from '@phosphor-icons/react/dist/ssr';
+import { CaretDownIcon } from '@phosphor-icons/react/dist/ssr/CaretDown';
 import { ReactNode, useRef, useEffect, Suspense } from 'react';
 import { cn } from '@/externals/utils/fe';
 import Link from "next/link";

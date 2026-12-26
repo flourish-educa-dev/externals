@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { cn } from '../../utils/fe';
 import { Fragment, ReactNode } from 'react';
-import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight';
 
 
 

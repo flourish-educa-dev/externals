@@ -340,18 +340,32 @@ function attachMethodsToInstance(instance: Knex) {
 /**
  * 4. EXPORT
  */
-// if (!(global as any).knexInstance) {
-//   (global as any).knexInstance = Object.fromEntries(Object.entries(databases).map(([name, config]) => {
-//     const instance = knex(config);
-//     attachMethodsToInstance(instance);
-//     return [name, instance];
-//   }));
-// }
+const globalForKnex = globalThis as unknown as {
+  __knexInstances?: Partial<Record<keyof typeof dbConfig, Knex>>;
+};
 
-// export const db: Record<keyof typeof databases, Knex> = (global as any).knexInstance;
+const knexInstances = (globalForKnex.__knexInstances ??= {});
 
-export const db: Record<keyof typeof dbConfig, Knex> = Object.fromEntries(Object.entries(dbConfig).map(([name, config]) => {
-  const instance = knex(config);
-  attachMethodsToInstance(instance);
-  return [name, instance];
-})) as any;
+function getKnexInstance<K extends keyof typeof dbConfig>(name: K): Knex {
+  if (!knexInstances[name]) {
+    const rawConfig = dbConfig[name];
+    const resolvedConfig =
+      process.env.NODE_ENV !== 'production' && rawConfig?.pool
+        ? { ...rawConfig, pool: { ...rawConfig.pool, min: 0 } }
+        : rawConfig;
+    const instance = knex(resolvedConfig);
+    attachMethodsToInstance(instance);
+    knexInstances[name] = instance;
+  }
+  return knexInstances[name]!;
+}
+
+export const db = {} as Record<keyof typeof dbConfig, Knex>;
+
+(Object.keys(dbConfig) as Array<keyof typeof dbConfig>).forEach((name) => {
+  Object.defineProperty(db, name, {
+    enumerable: true,
+    configurable: true,
+    get: () => getKnexInstance(name),
+  });
+});
